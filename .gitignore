@@ -35,3 +35,13 @@ public/dynamic-analysis-test.html
 # totally_safe / totally_safe.exe are test files for Dynamic Analysis testing — ask a teammate for details
 assets/totally_safe
 assets/totally_safe.exe
+# CDR / sandbox pipeline test corpus (inert stubs and polyglots) — ask a teammate for details
+assets/polyglot_jpeg_zip_scr.jpg
+assets/unsigned_pe_test.exe
+assets/eicar.com
+# Authorized-assessment PoC corpus (real but benign calc/msgbox payloads) — ask a teammate for details
+assets/dsf-corpus/
+# Archive-extractor QA fixtures (EICAR, limit-boundary zips up to 55MB) — ask a teammate for details
+assets/archive-scan-tests/
+# Large TIFF viewer stress fixtures (up to ~1GB) — ask a teammate for details
+assets/tiff-repro/stress/

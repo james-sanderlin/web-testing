@@ -1,0 +1,73 @@
+<h2>TIFF Display</h2>
+<p style="color:#666;max-width:800px;">TIFF files that previously had trouble displaying, one per TIFF encoding variant (compression, tiling, multipage).</p>
+
+<label style="display:flex;align-items:center;gap:0.5rem;margin:1rem 0 1.5rem;font-size:0.9rem;color:#444;cursor:pointer;">
+  <input type="checkbox" id="tiff-force-unique" checked style="width:1rem;height:1rem;" />
+  Force unique bytes per download (avoids scanner content-hash caching)
+</label>
+
+<table id="tiff-table" class="tiff-table">
+  <thead>
+    <tr><th>File</th><th>Compression</th><th>Resolution</th><th>Pages</th><th>Size</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr data-filename="tiff-repro/ccitt-g4.tif"><td><code>ccitt-g4.tif</code></td><td>CCITT Group 4 (1-bit)</td><td>1600×1200</td><td>1</td><td>3.8KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/deflate-predictor.tif"><td><code>deflate-predictor.tif</code></td><td>Deflate + predictor</td><td>1600×1200</td><td>1</td><td>132KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/jpeg.tif"><td><code>jpeg.tif</code></td><td>JPEG (YCbCr)</td><td>1600×1200</td><td>1</td><td>98KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/jpeg-static.tif"><td><code>jpeg-static.tif</code></td><td>JPEG (YCbCr, noisy)</td><td>1600×1200</td><td>1</td><td>759KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/lzw.tif"><td><code>lzw.tif</code></td><td>LZW</td><td>1600×1200</td><td>1</td><td>140KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/lzw-static.tif"><td><code>lzw-static.tif</code></td><td>LZW (noisy)</td><td>1600×1200</td><td>1</td><td>6.2MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/multipage-5.tif"><td><code>multipage-5.tif</code></td><td>LZW</td><td>1600×1200</td><td>5</td><td>766KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/packbits.tif"><td><code>packbits.tif</code></td><td>PackBits</td><td>1600×1200</td><td>1</td><td>5.0MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/tiled-lzw.tif"><td><code>tiled-lzw.tif</code></td><td>LZW (tiled)</td><td>1600×1200</td><td>1</td><td>211KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/uncompressed.tif"><td><code>uncompressed.tif</code></td><td>None</td><td>1600×1200</td><td>1</td><td>5.5MB</td><td class="tiff-status">...</td></tr>
+  </tbody>
+</table>
+
+<h3 style="margin-top:2rem;">Scaling</h3>
+<p style="color:#666;max-width:800px;">Small files with very large pixel dimensions, to check that the viewer scales them down to fit. Each one is a grid pattern, so stretching, cropping or a missed downscale is easy to spot. Decoded to RGBA for a canvas, the largest files need about 430MB (12000×9000) and 2.2GB (20000×28000), which is past most browsers' canvas limits.</p>
+
+<table class="tiff-table">
+  <thead>
+    <tr><th>File</th><th>Compression</th><th>Resolution</th><th>Pages</th><th>Size</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr data-filename="tiff-repro/scale/g4-5000x7000.tif"><td><code>g4-5000x7000.tif</code></td><td>CCITT Group 4 (1-bit)</td><td>5000×7000</td><td>1</td><td>48KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/scale/g4-10000x14000.tif"><td><code>g4-10000x14000.tif</code></td><td>CCITT Group 4 (1-bit)</td><td>10000×14000</td><td>1</td><td>163KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/scale/g4-20000x28000.tif"><td><code>g4-20000x28000.tif</code></td><td>CCITT Group 4 (1-bit)</td><td>20000×28000</td><td>1</td><td>685KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/scale/lzw-4000x3000.tif"><td><code>lzw-4000x3000.tif</code></td><td>LZW + predictor (RGB)</td><td>4000×3000</td><td>1</td><td>1.2MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/scale/lzw-8000x6000.tif"><td><code>lzw-8000x6000.tif</code></td><td>LZW + predictor (RGB)</td><td>8000×6000</td><td>1</td><td>2.9MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/scale/lzw-12000x9000.tif"><td><code>lzw-12000x9000.tif</code></td><td>LZW + predictor (RGB)</td><td>12000×9000</td><td>1</td><td>4.6MB</td><td class="tiff-status">...</td></tr>
+  </tbody>
+</table>
+
+<h3 style="margin-top:2rem;">Stress</h3>
+<p style="color:#666;max-width:800px;">Files that grow in page count and size, to see where the viewer slows down or fails. <code>pages-*</code> repeats <code>lzw.tif</code>; <code>heavy-*</code> repeats <code>lzw-static.tif</code>, so it gets big fast.</p>
+
+<table class="tiff-table">
+  <thead>
+    <tr><th>File</th><th>Compression</th><th>Resolution</th><th>Pages</th><th>Size</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr data-filename="tiff-repro/stress/d.tif"><td><code>d.tif</code></td><td>LZW (text doc)</td><td>2550×3300</td><td>1</td><td>217KB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/doc10.tif"><td><code>doc10.tif</code></td><td>LZW (text doc)</td><td>2550×3300</td><td>10</td><td>2.2MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/doc30.tif"><td><code>doc30.tif</code></td><td>LZW (text doc)</td><td>2550×3300</td><td>30</td><td>6.7MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/pages-10.tif"><td><code>pages-10.tif</code></td><td>LZW</td><td>1600×1200</td><td>10</td><td>1.4MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/pages-25.tif"><td><code>pages-25.tif</code></td><td>LZW</td><td>1600×1200</td><td>25</td><td>3.6MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/pages-50.tif"><td><code>pages-50.tif</code></td><td>LZW</td><td>1600×1200</td><td>50</td><td>7.2MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/pages-100.tif"><td><code>pages-100.tif</code></td><td>LZW</td><td>1600×1200</td><td>100</td><td>14MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/pages-250.tif"><td><code>pages-250.tif</code></td><td>LZW</td><td>1600×1200</td><td>250</td><td>36MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/heavy-10.tif"><td><code>heavy-10.tif</code></td><td>LZW (noisy)</td><td>1600×1200</td><td>10</td><td>65MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/heavy-50.tif"><td><code>heavy-50.tif</code></td><td>LZW (noisy)</td><td>1600×1200</td><td>50</td><td>326MB</td><td class="tiff-status">...</td></tr>
+    <tr data-filename="tiff-repro/stress/heavy-150.tif"><td><code>heavy-150.tif</code></td><td>LZW (noisy)</td><td>1600×1200</td><td>150</td><td>978MB</td><td class="tiff-status">...</td></tr>
+  </tbody>
+</table>
+
+<style>
+  .tiff-table { border-collapse: collapse; width: 100%; max-width: 900px; font-size: 0.9rem; }
+  .tiff-table th, .tiff-table td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #e0e0e0; }
+  .tiff-table th { color: #555; font-weight: 600; }
+  .tiff-download-btn { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.75rem; border: none; border-radius: 6px; background: #1976d2; color: #fff; cursor: pointer; font-size: 0.85rem; }
+  .tiff-download-btn .material-icons { font-size: 1rem; }
+  .tiff-missing { color: #b00020; font-size: 0.8rem; }
+</style>

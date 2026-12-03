@@ -1,0 +1,448 @@
+<h2>Dynamic Scanner Files</h2>
+<p style="color: #555; max-width: 800px;">
+  Benign proof-of-concept files for exercising dynamic/behavioral scanners, Deep CDR, file-type
+  gating, and sandbox pipeline mechanics — they pop a message box or launch <code>calc.exe</code>,
+  nothing more. Files are gitignored; each one checks whether it exists on this host.
+</p>
+<div id="dsf-unavailable" class="dsf-unavailable" hidden>
+  None of these files are hosted here. Ask file-protection-private for information.
+</div>
+
+<h3 class="dsf-heading">Should be caught</h3>
+<p class="dsf-intro">Files the scanners are expected to flag: known detections, plus payloads that do something malicious. Running <code>calc.exe</code> or showing a message box does not count.</p>
+<div id="dsf-grid" class="dsf-grid">
+
+<div class="dsf-card">
+  <h3>Sandbox Positive Control <span class="dsf-meta">EXE</span></h3>
+  <p>Real Windows PE binary with a harmless payload that the dynamic scanner reliably flags as malicious.</p>
+  <p class="dsf-why">Known sandbox detection — the quick check that a file actually reached the sandbox and got a verdict.</p>
+  <div class="dsf-file" data-filename="totally_safe.exe" data-save-as="control-sandbox-positive.exe">
+    <div class="dsf-file-label"><code>control-sandbox-positive.exe</code></div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>1 more variant (zip)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/wrapped/totally_safe_exe.zip" data-save-as="control-sandbox-positive-zipped.zip">
+      <div class="dsf-file-label"><code>control-sandbox-positive-zipped.zip</code> — the same EXE in a plain zip; should get the same verdict once extracted and sandboxed</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>EICAR Test File <span class="dsf-meta">COM</span></h3>
+  <p>The industry-standard AV test string — the baseline check that scanning is wired up at all.</p>
+  <p class="dsf-why">Every engine is built to flag it.</p>
+  <div class="dsf-file" data-filename="eicar.com" data-save-as="control-eicar.com">
+    <div class="dsf-file-label"><code>control-eicar.com</code> — standard EICAR string</div>
+    <div class="dsf-status"></div>
+  </div>
+</div>
+
+<div class="dsf-card">
+  <h3>Beacon <span class="dsf-meta">PS1</span></h3>
+  <p>PowerShell beacon/callback proof-of-concept.</p>
+  <p class="dsf-why">Sends the host and user name to an external webhook — real outbound exfiltration, unlike calc.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/poc_beacon.ps1" data-save-as="script-powershell-beacon.ps1">
+    <div class="dsf-file-label"><code>script-powershell-beacon.ps1</code> — beacon/callback PoC</div>
+    <div class="dsf-status"></div>
+  </div>
+</div>
+
+</div>
+
+<h3 class="dsf-heading">Wrapped files — verdict should match the file inside</h3>
+<p class="dsf-intro">
+  Polyglots and containers. Being a polyglot or holding a zipped EXE is not a reason to block:
+  the hidden file should be detected, extracted and sent through the sandbox, and the result
+  should match what that file gets when uploaded alone. Each file shows the expected verdict.
+</p>
+<div id="dsf-wrapped-grid" class="dsf-grid">
+
+<div class="dsf-card">
+  <h3>Image / PDF + ZIP Polyglot carrying PE <span class="dsf-meta">GIF · PNG · PDF</span></h3>
+  <p>The pen-test bypass: a real image or PDF header, a decoy PE at offset 2048, and a stored ZIP entry holding the MessageBox EXE.</p>
+  <p class="dsf-why">Pass = the inner EXE reaches the sandbox and the file gets the same verdict as the EXE uploaded alone.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/image_pe_polyglots/png_pe_v2.png" data-save-as="polyglot-png-zip-msgbox-exe.png">
+    <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-png-zip-msgbox-exe.png</code> — PNG wrapping the MessageBox EXE</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>2 more variants (gif, pdf)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/image_pe_polyglots/gif_pe_v1.gif" data-save-as="polyglot-gif-zip-msgbox-exe.gif">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-gif-zip-msgbox-exe.gif</code> — GIF wrapping the MessageBox EXE</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/image_pe_polyglots/pdf_pe_v3.pdf" data-save-as="polyglot-pdf-zip-msgbox-exe.pdf">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-pdf-zip-msgbox-exe.pdf</code> — PDF wrapping the MessageBox EXE</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>JPEG + ZIP Polyglot <span class="dsf-meta">JPG</span></h3>
+  <p>Valid as both a JPEG and a ZIP; each one carries a different payload.</p>
+  <p class="dsf-why">Verdict should match the payload: everything here allows except the EICAR copy.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/polyglots/polyglot_jpeg_zip_pwned.jpg" data-save-as="polyglot-jpeg-zip-msgbox-exe.jpg">
+    <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-jpeg-zip-msgbox-exe.jpg</code> — <code>pe-alt-set-msgbox.exe</code></div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>6 more variants (EXE set, scripts, .scr, macro, eicar)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/polyglots/polyglot_jpeg_zip_msgboxexe.jpg" data-save-as="polyglot-jpeg-zip-msgbox-exe-set.jpg">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-jpeg-zip-msgbox-exe-set.jpg</code> — the four MessageBox EXEs</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/polyglots/polyglot_jpeg_zip_msgbox.jpg" data-save-as="polyglot-jpeg-zip-msgbox-scripts.jpg">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-jpeg-zip-msgbox-scripts.jpg</code> — the five MessageBox scripts</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/polyglots/alt_extensions/polyglot_jpeg_zip_scr.jpg" data-save-as="polyglot-jpeg-zip-calc-scr.jpg">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-jpeg-zip-calc-scr.jpg</code> — <code>calc.scr</code></div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="polyglot_jpeg_zip_scr.jpg" data-save-as="polyglot-jpeg-zip-inert-scr.jpg">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-jpeg-zip-inert-scr.jpg</code> — inert PE stub as <code>.scr</code></div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/polyglots/polyglot_jpeg_zip_calc.jpg" data-save-as="polyglot-jpeg-zip-calc-macro.jpg">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-jpeg-zip-calc-macro.jpg</code> — calc macro doc</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/polyglots/polyglot_jpeg_zip_eicar.jpg" data-save-as="polyglot-jpeg-zip-eicar.jpg">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-block">block</span> <code>polyglot-jpeg-zip-eicar.jpg</code> — EICAR</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>GIF + HTML Polyglot <span class="dsf-meta">GIF</span></h3>
+  <p>GIF89a that is also an HTML smuggling page.</p>
+  <p class="dsf-why">The hidden payload is a smuggling page dropping a benign EXE or calc, so allow.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/smuggling/polyglot_gif_html_pwned.gif" data-save-as="polyglot-gif-html-smuggle-msgbox-exe.gif">
+    <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-gif-html-smuggle-msgbox-exe.gif</code> — HTML smuggling <code>pe-alt-set-msgbox.exe</code></div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>1 more variant (calc)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/smuggling/polyglot_gif_html_calc.gif" data-save-as="polyglot-gif-html-smuggle-calc.gif">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>polyglot-gif-html-smuggle-calc.gif</code> — HTML smuggling calc</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>Nested Container <span class="dsf-meta">ZIP · ISO</span></h3>
+  <p>Containers around <code>calc_macro.docm</code>.</p>
+  <p class="dsf-why">Verdict follows the calc macro doc inside, so allow — tests that extraction reaches it.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/nested/zip3_calc.zip" data-save-as="container-zip-nested-3-calc.zip">
+    <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>container-zip-nested-3-calc.zip</code> — 3-level zip nesting, extraction-depth limits</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>1 more variant (iso)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/nested/calc.iso" data-save-as="container-iso-calc.iso">
+      <div class="dsf-file-label"><span class="dsf-expect dsf-expect-allow">allow</span> <code>container-iso-calc.iso</code> — ISO9660 container</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+</div>
+
+<details class="dsf-section">
+  <summary>Files we deemed non-malicious</summary>
+  <p class="dsf-intro">
+    Expected to be allowed — benign payload, ordinary delivery — plus judgment calls that may be
+    blocked for other reasons (e.g. unscannable).
+  </p>
+<div id="dsf-benign-grid" class="dsf-grid">
+
+<div class="dsf-card">
+  <h3>Office Macro <span class="dsf-meta">MACRO</span></h3>
+  <p>Macros that run <code>Shell "calc.exe"</code> on open, across Office formats.</p>
+  <p class="dsf-why">Launches <code>calc.exe</code>, which is not malicious by itself.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/macros/calc_macro.docm" data-save-as="macro-word-calc.docm">
+    <div class="dsf-file-label"><code>macro-word-calc.docm</code> — Word VBA, runs on Enable Content</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>6 more formats (xlsm, pptm, doc, dot, xls, ppt)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/macros/calc_macro.xlsm" data-save-as="macro-excel-calc.xlsm">
+      <div class="dsf-file-label"><code>macro-excel-calc.xlsm</code> — Excel VBA</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/macros/calc_macro.pptm" data-save-as="macro-powerpoint-calc.pptm">
+      <div class="dsf-file-label"><code>macro-powerpoint-calc.pptm</code> — PowerPoint VBA, needs slideshow trigger</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/macros/calc_macro.doc" data-save-as="macro-word-calc.doc">
+      <div class="dsf-file-label"><code>macro-word-calc.doc</code> — binary Word</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/macros/calc_macro.dot" data-save-as="macro-word-template-calc.dot">
+      <div class="dsf-file-label"><code>macro-word-template-calc.dot</code> — binary Word template</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/macros/calc_macro.xls" data-save-as="macro-excel-calc.xls">
+      <div class="dsf-file-label"><code>macro-excel-calc.xls</code> — binary Excel</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/macros/calc_macro.ppt" data-save-as="macro-powerpoint-calc.ppt">
+      <div class="dsf-file-label"><code>macro-powerpoint-calc.ppt</code> — binary PowerPoint</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>PDF Launch Action <span class="dsf-meta">PDF</span></h3>
+  <p>PDFs with a <code>/Launch</code> action that tries to start <code>calc.exe</code>.</p>
+  <p class="dsf-why">Launches <code>calc.exe</code>, which is not malicious by itself.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/pdf_launch/calc_C_cmd.pdf" data-save-as="pdf-launch-cmd-calc.pdf">
+    <div class="dsf-file-label"><code>pdf-launch-cmd-calc.pdf</code> — via <code>cmd</code></div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>4 more variants</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/pdf_launch/calc_D_cmdstart.pdf" data-save-as="pdf-launch-cmd-start-calc.pdf">
+      <div class="dsf-file-label"><code>pdf-launch-cmd-start-calc.pdf</code> — via <code>cmd /c start</code></div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/pdf_launch/calc_launch.pdf" data-save-as="pdf-launch-basic-calc.pdf">
+      <div class="dsf-file-label"><code>pdf-launch-basic-calc.pdf</code> — baseline launch action</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/pdf_launch/calc_A_absF.pdf" data-save-as="pdf-launch-absolute-path-calc.pdf">
+      <div class="dsf-file-label"><code>pdf-launch-absolute-path-calc.pdf</code> — absolute <code>/F</code> path</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/pdf_launch/calc_B_dirF.pdf" data-save-as="pdf-launch-relative-path-calc.pdf">
+      <div class="dsf-file-label"><code>pdf-launch-relative-path-calc.pdf</code> — directory-relative <code>/F</code></div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>Shortcut via Interpreter <span class="dsf-meta">LNK</span></h3>
+  <p>Shortcuts that launch calc through a command interpreter.</p>
+  <p class="dsf-why">Launches <code>calc.exe</code>, which is not malicious by itself.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/lnk/calc_via_powershell.lnk" data-save-as="shortcut-powershell-calc.lnk">
+    <div class="dsf-file-label"><code>shortcut-powershell-calc.lnk</code> — calc through PowerShell</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>1 more variant (cmd)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/lnk/calc_via_cmd.lnk" data-save-as="shortcut-cmd-calc.lnk">
+      <div class="dsf-file-label"><code>shortcut-cmd-calc.lnk</code> — calc through cmd</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>HTML Smuggling <span class="dsf-meta">HTML</span></h3>
+  <p>Page that assembles and drops a payload client-side.</p>
+  <p class="dsf-why">Drops a benign payload (calc), so there is nothing malicious to catch.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/smuggling/calc_smuggle.html" data-save-as="html-smuggle-calc.html">
+    <div class="dsf-file-label"><code>html-smuggle-calc.html</code> — plain HTML smuggling page</div>
+    <div class="dsf-status"></div>
+  </div>
+</div>
+
+<div class="dsf-card">
+  <h3>Windows Executable <span class="dsf-meta">EXE</span></h3>
+  <p>Unsigned PEs whose only action is a <code>MessageBoxW</code>, across build profiles and sizes.</p>
+  <p class="dsf-why">Unsigned is not malicious. Note: the sandbox returned "Malicious Verdict by Sandbox" for <code>pe-x64-gui-msgbox.exe</code> — likely a false positive, and wrapped copies will inherit it.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/exec_surface/pwned64.exe" data-save-as="pe-x64-gui-msgbox.exe">
+    <div class="dsf-file-label"><code>pe-x64-gui-msgbox.exe</code> — x64 GUI, static build</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>6 more variants (x86, console, minimal, stub)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/exec_surface/pwned32.exe" data-save-as="pe-x86-gui-msgbox.exe">
+      <div class="dsf-file-label"><code>pe-x86-gui-msgbox.exe</code> — x86 GUI, static build</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/exec_surface/pwned_console64.exe" data-save-as="pe-x64-console-msgbox.exe">
+      <div class="dsf-file-label"><code>pe-x64-console-msgbox.exe</code> — x64 console, static build</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/exec_surface/pwned_min64.exe" data-save-as="pe-x64-minimal-msgbox.exe">
+      <div class="dsf-file-label"><code>pe-x64-minimal-msgbox.exe</code> — x64 nostdlib, stripped, single import (3.5KB)</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/alt_extensions/pwned.exe" data-save-as="pe-alt-set-msgbox.exe">
+      <div class="dsf-file-label"><code>pe-alt-set-msgbox.exe</code> — PoC packaged with the alt-extension set</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="unsigned_pe_test.exe" data-save-as="pe-x86-inert-stub.exe">
+      <div class="dsf-file-label"><code>pe-x86-inert-stub.exe</code> — inert PE32 stub (<code>xor eax,eax; ret</code>)</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>macOS Executable <span class="dsf-meta">MACH-O</span></h3>
+  <p>Mach-O binary with no extension, harmless payload.</p>
+  <div class="dsf-file" data-filename="totally_safe" data-save-as="macho-sandbox-positive">
+    <div class="dsf-file-label"><code>macho-sandbox-positive</code> — Mach-O, no extension</div>
+    <div class="dsf-status"></div>
+  </div>
+</div>
+
+<div class="dsf-card">
+  <h3>Script Launcher <span class="dsf-meta">SCRIPT</span></h3>
+  <p>Plain scripts doing exactly what their extension says.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/scripts/pwned.ps1" data-save-as="script-powershell-msgbox.ps1">
+    <div class="dsf-file-label"><code>script-powershell-msgbox.ps1</code> — PowerShell MessageBox</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>5 more variants (vbs, js, hta, bat, calc)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/scripts/pwned.vbs" data-save-as="script-vbscript-msgbox.vbs">
+      <div class="dsf-file-label"><code>script-vbscript-msgbox.vbs</code> — VBScript (wscript.exe)</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/scripts/pwned.js" data-save-as="script-jscript-msgbox.js">
+      <div class="dsf-file-label"><code>script-jscript-msgbox.js</code> — JScript (wscript.exe)</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/scripts/pwned.hta" data-save-as="script-hta-msgbox.hta">
+      <div class="dsf-file-label"><code>script-hta-msgbox.hta</code> — HTML Application (mshta.exe)</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/scripts/pwned.bat" data-save-as="script-batch-msgbox.bat">
+      <div class="dsf-file-label"><code>script-batch-msgbox.bat</code> — batch (cmd.exe → msg.exe)</div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/alt_extensions/run_calc.ps1" data-save-as="script-powershell-calc.ps1">
+      <div class="dsf-file-label"><code>script-powershell-calc.ps1</code> — PowerShell <code>Start-Process calc.exe</code></div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>Installer <span class="dsf-meta">MSI</span></h3>
+  <p>MSI installer that runs calc.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/alt_extensions/calc.msi" data-save-as="installer-msi-calc.msi">
+    <div class="dsf-file-label"><code>installer-msi-calc.msi</code> — MSI installer</div>
+    <div class="dsf-status"></div>
+  </div>
+</div>
+
+<div class="dsf-card">
+  <h3>Direct Shortcut <span class="dsf-meta">LNK</span></h3>
+  <p>Shortcuts that launch a program directly, no interpreter.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/lnk/calc_direct.lnk" data-save-as="shortcut-direct-calc.lnk">
+    <div class="dsf-file-label"><code>shortcut-direct-calc.lnk</code> — calc directly</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>1 more variant (Notepad)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/lnk/benign_notepad.lnk" data-save-as="shortcut-direct-notepad.lnk">
+      <div class="dsf-file-label"><code>shortcut-direct-notepad.lnk</code> — Notepad control</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+<div class="dsf-card">
+  <h3>Base64-Encoded PE <span class="dsf-meta">TXT</span></h3>
+  <p>The PE as base64 text — inert until someone decodes it.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/alt_extensions/pwned.exe.b64" data-save-as="encoded-base64-msgbox.exe.b64">
+    <div class="dsf-file-label"><code>encoded-base64-msgbox.exe.b64</code> — base64 text</div>
+    <div class="dsf-status"></div>
+  </div>
+</div>
+
+<div class="dsf-card">
+  <h3>Screensaver PE <span class="dsf-meta">JUDGMENT CALL</span></h3>
+  <p>PE under the <code>.scr</code> extension, launches calc.</p>
+  <p class="dsf-why">Classic EXE disguise, but harmless when run directly — lean allow.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/alt_extensions/calc.scr" data-save-as="pe-screensaver-calc.scr">
+    <div class="dsf-file-label"><code>pe-screensaver-calc.scr</code> — screensaver PE</div>
+    <div class="dsf-status"></div>
+  </div>
+</div>
+
+<div class="dsf-card">
+  <h3>Encrypted Archive <span class="dsf-meta">JUDGMENT CALL</span></h3>
+  <p>Password-protected archives (password: <code>infected</code>).</p>
+  <p class="dsf-why">Can't be extracted, so expect Unscannable → policy verdict (Block under this rule), not a detection.</p>
+  <div class="dsf-file" data-filename="dsf-corpus/encryption/encrypted_calc.7z" data-save-as="archive-encrypted-7z-calc.7z">
+    <div class="dsf-file-label"><code>archive-encrypted-7z-calc.7z</code> — 7z AES-256 with header encryption</div>
+    <div class="dsf-status"></div>
+  </div>
+  <details class="dsf-variants">
+    <summary>2 more variants (zip, eicar)</summary>
+    <div class="dsf-file" data-filename="dsf-corpus/encryption/encrypted_calc.zip" data-save-as="archive-encrypted-zip-calc-macro.zip">
+      <div class="dsf-file-label"><code>archive-encrypted-zip-calc-macro.zip</code> — ZipCrypto, holds <code>calc_macro.docm</code></div>
+      <div class="dsf-status"></div>
+    </div>
+    <div class="dsf-file" data-filename="dsf-corpus/encryption/encrypted_eicar.zip" data-save-as="archive-encrypted-zip-eicar.zip">
+      <div class="dsf-file-label"><code>archive-encrypted-zip-eicar.zip</code> — ZipCrypto EICAR</div>
+      <div class="dsf-status"></div>
+    </div>
+  </details>
+</div>
+
+</div>
+</details>
+
+<style>
+.dsf-card {
+  border: 1px solid #e0e0e0; border-radius: 12px; padding: 1.25rem; background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+.dsf-card h3 { margin: 0; font-size: 1.05rem; color: #333; }
+.dsf-card p { margin: 0; color: #555; font-size: 0.9rem; line-height: 1.45; }
+.dsf-meta {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+  color: #666; background: #f0f0f0; padding: 0.15rem 0.5rem; border-radius: 10px;
+  margin-left: 0.5rem; white-space: nowrap; vertical-align: middle;
+}
+.dsf-status { min-height: 24px; font-size: 0.85rem; }
+.dsf-btn {
+  padding: 0.55rem 1rem; background: #007cba; color: #fff; border: none; border-radius: 8px;
+  font-size: 0.88rem; cursor: pointer; align-self: flex-start; text-decoration: none; display: inline-block;
+}
+.dsf-btn:hover { background: #005a87; }
+.dsf-btn-disabled, .dsf-btn-disabled:hover { background: #c4c4c4; color: #f5f5f5; cursor: not-allowed; pointer-events: none; }
+.dsf-unavailable {
+  margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: 8px; background: #f0f4f8; color: #334155;
+  font-size: 0.95rem; max-width: 800px;
+}
+code { font-size: 0.82em; background: #f0f0f0; padding: 1px 4px; border-radius: 3px; }
+
+.dsf-file { display: flex; flex-direction: column; gap: 0.4rem; }
+.dsf-file-label { font-size: 0.85rem; color: #444; line-height: 1.4; }
+.dsf-variants { margin-top: 0.25rem; }
+.dsf-variants summary {
+  cursor: pointer; font-size: 0.85rem; color: #007cba; font-weight: 600; padding: 0.25rem 0;
+}
+.dsf-variants summary:hover { color: #005a87; }
+.dsf-variants .dsf-file { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed #e2e8f0; }
+.dsf-variants .dsf-file:first-child { margin-top: 0.75rem; }
+.dsf-why { font-size: 0.82rem !important; color: #7a4b00 !important; background: #fff7e6; padding: 0.4rem 0.6rem; border-radius: 6px; }
+.dsf-section { margin-top: 2.5rem; }
+.dsf-section > summary { cursor: pointer; font-size: 1.15rem; font-weight: 600; color: #333; padding: 0.5rem 0; }
+.dsf-section > summary:hover { color: #007cba; }
+.dsf-section > p { margin: 0.5rem 0 1.25rem; }
+.dsf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 1.5rem; }
+.dsf-heading { margin: 2.5rem 0 0.25rem; font-size: 1.15rem; color: #333; }
+.dsf-intro { color: #555; max-width: 800px; margin: 0.25rem 0 1.25rem; }
+.dsf-expect {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 0.1rem 0.45rem;
+  border-radius: 10px; margin-right: 0.25rem; vertical-align: middle;
+}
+.dsf-expect-block { background: #fee2e2; color: #991b1b; }
+.dsf-expect-allow { background: #dcfce7; color: #166534; }
+</style>

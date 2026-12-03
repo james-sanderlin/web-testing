@@ -11,6 +11,10 @@ export const CATEGORIES = [
 export const DEFAULT_STARRED = ["#/download", "#/upload"];
 
 export const features = [
+  { name: "Alert Consolidation", route: "#/alert-consolidation", file: "feature-pages/alert-consolidation.html",
+    category: "downloads", description: "Several downloads from one tab to test grouped file alerts." },
+  { name: "Archive Extraction", route: "#/archive-extraction", file: "feature-pages/archive-extraction.html",
+    category: "files", description: "Archives for extraction and scanning edge cases." },
   { name: "Base64 Image", route: "#/base64-image", file: "feature-pages/base64-image.html",
     category: "files", description: "Render images from base64 data URLs." },
   { name: "Blob MIME Type Download", route: "#/blob-mime-download", file: "feature-pages/blob-mime-download.html",
@@ -35,6 +39,8 @@ export const features = [
     category: "downloads", description: "Compare anchor, blob, form, and JS download triggers." },
   { name: "Drag Timeout", route: "#/drag-timeout", file: "feature-pages/drag-timeout.html",
     category: "uploads", description: "Drag-and-drop timing and hover timeout behavior." },
+  { name: "Dynamic Scanner Files", route: "#/dynamic-scanner-files", file: "feature-pages/dynamic-scanner-files.html",
+    category: "security", description: "Sample files that dynamic scanners should flag." },
   { name: "Encrypt Then Upload", route: "#/encrypt-upload", file: "feature-pages/encrypt-upload.html",
     category: "uploads", description: "Encrypt a file in the browser before uploading it." },
   { name: "Fine Uploader", route: "#/fine-uploader", file: "feature-pages/fine-uploader.html",
@@ -55,6 +61,8 @@ export const features = [
     category: "downloads", description: "Save images through the context menu." },
   { name: "ServiceNow Download", route: "#/download-bubble-test", file: "feature-pages/download-bubble-test.html",
     category: "downloads", description: "ServiceNow-style popup download flow." },
+  { name: "TIFF Display", route: "#/tiff-display", file: "feature-pages/tiff-display.html",
+    category: "files", description: "TIFF encoding variants that have had display issues." },
   { name: "Upload", route: "#/upload", file: "feature-pages/upload.html",
     category: "uploads", description: "Upload files to the test server." },
   { name: "Upload Mechanisms", route: "#/upload-mechanisms", file: "feature-pages/upload-mechanisms.html",

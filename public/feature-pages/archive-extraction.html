@@ -1,0 +1,184 @@
+<h2>Archive Extraction</h2>
+<p style="color:#666;max-width:800px;">Test archives for extraction and scanning behavior — large files, nested archives, blockable entries, and other edge cases.</p>
+
+<label style="display:flex;align-items:center;gap:0.5rem;margin:1rem 0 1.5rem;font-size:0.9rem;color:#444;cursor:pointer;">
+  <input type="checkbox" id="force-unique" checked style="width:1rem;height:1rem;" />
+  Force unique bytes per download (avoids scanner content-hash caching)
+</label>
+
+<div id="archive-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+
+  <div class="archive-card">
+    <h3>Benign Format Coverage <span class="archive-meta">ALL FORMATS</span></h3>
+    <p>Plain, non-malicious archives across every format the extractor should support — each holds the same innocuous text files. These should all extract and scan clean; any failure here is a false positive, not a detection.</p>
+    <div class="archive-button-row">
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-sample.zip" data-label="ZIP"><div class="archive-status">...</div></div>
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-sample.tar" data-label="TAR"><div class="archive-status">...</div></div>
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-sample.tar.gz" data-label="TAR.GZ"><div class="archive-status">...</div></div>
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-sample.tar.bz2" data-label="TAR.BZ2"><div class="archive-status">...</div></div>
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-sample.tar.xz" data-label="TAR.XZ"><div class="archive-status">...</div></div>
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-readme.txt.gz" data-label="GZ"><div class="archive-status">...</div></div>
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-readme.txt.bz2" data-label="BZ2"><div class="archive-status">...</div></div>
+      <div class="archive-file" data-filename="archive-scan-tests/benign/benign-readme.txt.xz" data-label="XZ"><div class="archive-status">...</div></div>
+    </div>
+  </div>
+
+  <div class="archive-card" data-filename="archive-scan-test.zip">
+    <h3>Large Archive <span class="archive-meta">ZIP &bull; 8.6MB</span></h3>
+    <p>Large file for testing scan progress.</p>
+    <div class="archive-status">Checking...</div>
+  </div>
+
+  <div class="archive-card">
+    <h3>EICAR Detection <span class="archive-meta">ZIP</span></h3>
+    <p>Standard EICAR test string, flat and one folder deep — baseline sanity check that archive scanning is wired up at all.</p>
+    <div class="archive-file" data-filename="archive-scan-tests/archive-eicar-flat.zip">
+      <div class="archive-file-label"><code>archive-eicar-flat.zip</code> &bull; 236B — top level (eicar.txt)</div>
+      <div class="archive-status">Checking...</div>
+    </div>
+    <details class="archive-variants">
+      <summary>1 more variant (nested)</summary>
+      <div class="archive-file" data-filename="archive-scan-tests/archive-eicar-nested.zip">
+        <div class="archive-file-label"><code>archive-eicar-nested.zip</code> &bull; 388B — one folder deep (inner/eicar.com)</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="archive-card" data-filename="archive-scan-tests/archive-dynamic-scanner-pe.zip">
+    <h3>Dynamic Scanner Handoff <span class="archive-meta">ZIP</span></h3>
+    <p>Zip wrapping the inert, structurally-valid PE stub from <a href="#/dynamic-scanner-files">Dynamic Scanner Files</a>. Tests whether extraction forwards the executable to the dynamic/behavioral sandbox pipeline, rather than treating it as an opaque archive-internal file.</p>
+    <div class="archive-status">Checking...</div>
+  </div>
+
+  <div class="archive-card">
+    <h3>Blockable Extension Types <span class="archive-meta">ZIP</span></h3>
+    <p>Blockable file types alongside benign files, to test per-entry extension verdicts inside an archive.</p>
+    <div class="archive-file" data-filename="archive-scan-tests/archive-mixed-extensions.zip">
+      <div class="archive-file-label"><code>archive-mixed-extensions.zip</code> &bull; 1.9KB — .exe/.bat/.ps1/.js/.vbs/.dll/.sh mixed with benign files</div>
+      <div class="archive-status">Checking...</div>
+    </div>
+    <details class="archive-variants">
+      <summary>1 more variant (single entry)</summary>
+      <div class="archive-file" data-filename="archive-scan-tests/report.zip">
+        <div class="archive-file-label"><code>report.zip</code> &bull; 355B — single blockable entry (bin/tool.exe), no distractors</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="archive-card">
+    <h3>Malformed Structure <span class="archive-meta">ZIP</span></h3>
+    <p>Entries that are structurally hostile or broken, rather than carrying a blockable payload.</p>
+    <div class="archive-file" data-filename="archive-scan-tests/archive-path-traversal.zip">
+      <div class="archive-file-label"><code>archive-path-traversal.zip</code> &bull; 437B — entries with ../ paths escaping the extraction root</div>
+      <div class="archive-status">Checking...</div>
+    </div>
+    <details class="archive-variants">
+      <summary>1 more variant (corrupt entry)</summary>
+      <div class="archive-file" data-filename="archive-scan-tests/archive-corrupt-entry.zip">
+        <div class="archive-file-label"><code>archive-corrupt-entry.zip</code> &bull; 1.1KB — one entry has a flipped CRC; a control entry is untouched</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="archive-card">
+    <h3>Max Nesting Depth <span class="archive-meta">ZIP</span></h3>
+    <p>Archive-within-archive nesting relative to a depth limit of 4.</p>
+    <div class="archive-file" data-filename="archive-scan-tests/archive-max-depth-5-just-over-limit4.zip">
+      <div class="archive-file-label"><code>archive-max-depth-5-just-over-limit4.zip</code> &bull; 668B — 5 levels (boundary)</div>
+      <div class="archive-status">Checking...</div>
+    </div>
+    <details class="archive-variants">
+      <summary>1 more variant (well over limit)</summary>
+      <div class="archive-file" data-filename="archive-scan-tests/archive-max-depth-10-way-over-limit4.zip">
+        <div class="archive-file-label"><code>archive-max-depth-10-way-over-limit4.zip</code> &bull; 1.2KB — 10 levels (margin)</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="archive-card">
+    <h3>Max File Count <span class="archive-meta">ZIP</span></h3>
+    <p>Entry count relative to a limit of 1000 tiny files.</p>
+    <div class="archive-file" data-filename="archive-scan-tests/archive-max-file-count-1001-just-over-limit1000.zip">
+      <div class="archive-file-label"><code>archive-max-file-count-1001-just-over-limit1000.zip</code> &bull; 114KB — 1001 files (boundary)</div>
+      <div class="archive-status">Checking...</div>
+    </div>
+    <details class="archive-variants">
+      <summary>1 more variant (well over limit)</summary>
+      <div class="archive-file" data-filename="archive-scan-tests/archive-max-file-count-5000-way-over-limit1000.zip">
+        <div class="archive-file-label"><code>archive-max-file-count-5000-way-over-limit1000.zip</code> &bull; 575KB — 5000 files (margin)</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="archive-card">
+    <h3>Size &amp; Expansion Limits <span class="archive-meta">ZIP</span></h3>
+    <p>Compressed/expanded size and zip-bomb-style expansion ratio, each isolated to one limit.</p>
+    <div class="archive-file" data-filename="archive-scan-tests/archive-max-archive-size-55mb-over-limit50mb.zip">
+      <div class="archive-file-label"><code>archive-max-archive-size-55mb-over-limit50mb.zip</code> &bull; 55MB — incompressible data over the 50MB archive-size limit</div>
+      <div class="archive-status">Checking...</div>
+    </div>
+    <details class="archive-variants">
+      <summary>3 more variants (per-file size, total extracted, expansion ratio)</summary>
+      <div class="archive-file" data-filename="archive-scan-tests/archive-max-per-file-size-260mb-over-limit256mb.zip">
+        <div class="archive-file-label"><code>archive-max-per-file-size-260mb-over-limit256mb.zip</code> &bull; 21MB — one entry expands to ~260MB, over the 256MB per-file limit</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+      <div class="archive-file" data-filename="archive-scan-tests/archive-max-total-extracted-2.1gb-over-limit2gb.zip">
+        <div class="archive-file-label"><code>archive-max-total-extracted-2.1gb-over-limit2gb.zip</code> &bull; 24MB — expands to ~2.25GB total, over the 2GB limit</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+      <div class="archive-file" data-filename="archive-scan-tests/archive-max-expansion-ratio-1029x-over-limit100x.zip">
+        <div class="archive-file-label"><code>archive-max-expansion-ratio-1029x-over-limit100x.zip</code> &bull; 100KB — ~1029x expansion ratio, over the 100x limit</div>
+        <div class="archive-status">Checking...</div>
+      </div>
+    </details>
+  </div>
+
+</div>
+
+<style>
+  .archive-card {
+    border: 1px solid #e0e0e0; border-radius: 12px; padding: 1.25rem; background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .archive-card h3 { margin: 0; font-size: 1.05rem; color: #333; }
+  .archive-card > p { margin: 0; color: #555; font-size: 0.9rem; line-height: 1.45; }
+  .archive-meta {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+    color: #666; background: #f0f0f0; padding: 0.15rem 0.5rem; border-radius: 10px;
+    margin-left: 0.5rem; white-space: nowrap; vertical-align: middle;
+  }
+  .archive-status { min-height: 24px; font-size: 0.85rem; color: #888; }
+  .archive-download-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 0.9rem; background: #007cba; color: #fff; border: none; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 500; cursor: pointer; align-self: flex-start;
+  }
+  .archive-download-btn:hover { background: #005a87; }
+  .archive-download-btn .material-icons { font-size: 1.05rem; }
+  .archive-missing {
+    padding: 0.6rem 0.85rem; border-radius: 6px; background: #fee2e2; color: #991b1b;
+    font-size: 0.85rem; line-height: 1.4;
+  }
+  code { font-size: 0.82em; background: #f0f0f0; padding: 1px 4px; border-radius: 3px; }
+
+  .archive-file { display: flex; flex-direction: column; gap: 0.4rem; }
+  .archive-file-label { font-size: 0.85rem; color: #444; line-height: 1.4; }
+  .archive-variants { margin-top: 0.25rem; }
+  .archive-variants summary {
+    cursor: pointer; font-size: 0.85rem; color: #007cba; font-weight: 600; padding: 0.25rem 0;
+  }
+  .archive-variants summary:hover { color: #005a87; }
+  .archive-variants .archive-file { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed #e2e8f0; }
+  .archive-variants .archive-file:first-child { margin-top: 0.75rem; }
+
+  .archive-button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .archive-button-row .archive-file { flex-direction: row; }
+  .archive-button-row .archive-download-btn { padding: 0.4rem 0.7rem; font-size: 0.8rem; }
+</style>
