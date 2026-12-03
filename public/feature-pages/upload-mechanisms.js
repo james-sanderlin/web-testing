@@ -1,17 +1,44 @@
 // Copy a reference tag (e.g. UM-01) to the clipboard on click
 window.copyTagId = function(el) {
   var text = el.textContent;
-  navigator.clipboard.writeText(text).then(function() {
-    el.classList.add('um-copied');
+
+  function showPopup(ok) {
+    el.classList.add(ok ? 'um-copied' : 'um-copy-failed');
     var popup = document.createElement('span');
     popup.className = 'copy-popup';
-    popup.textContent = 'Copied!';
+    popup.textContent = ok ? 'Copied!' : 'Copy failed';
     el.appendChild(popup);
     setTimeout(function() {
-      el.classList.remove('um-copied');
+      el.classList.remove(ok ? 'um-copied' : 'um-copy-failed');
       popup.remove();
     }, 1000);
-  });
+  }
+
+  function fallbackCopy() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { console.warn('execCommand copy failed:', err); ok = false; }
+    document.body.removeChild(ta);
+    if (!ok) console.warn('execCommand copy returned false (document focused? ' + document.hasFocus() + ')');
+    showPopup(ok);
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      showPopup(true);
+    }, function(err) {
+      console.warn('navigator.clipboard.writeText failed:', err, '(document focused? ' + document.hasFocus() + ')');
+      fallbackCopy();
+    });
+  } else {
+    fallbackCopy();
+  }
 };
 
 function onNavigate_upload_mechanisms() {
