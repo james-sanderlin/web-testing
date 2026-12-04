@@ -1,5 +1,5 @@
 // Copy a reference tag (e.g. UM-01) to the clipboard on click
-window.copyTagId = function(el) {
+window.copyUmTagId = function(el) {
   var text = el.textContent;
 
   function showPopup(ok) {

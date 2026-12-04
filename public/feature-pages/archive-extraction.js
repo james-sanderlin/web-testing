@@ -47,6 +47,6 @@ function onNavigate_archive_extraction() {
 
   function showMissing(status, displayName) {
     status.className = 'archive-missing';
-    status.textContent = displayName + ' is not on this host. Talk to Matthew Saari to get archive scan test fixtures.';
+    status.textContent = displayName + ' is not on this host. Ask file-protection-private for information.';
   }
 }

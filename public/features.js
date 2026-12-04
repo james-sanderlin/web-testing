@@ -40,7 +40,7 @@ export const features = [
   { name: "Drag Timeout", route: "#/drag-timeout", file: "feature-pages/drag-timeout.html",
     category: "uploads", description: "Drag-and-drop timing and hover timeout behavior." },
   { name: "Dynamic Scanner Files", route: "#/dynamic-scanner-files", file: "feature-pages/dynamic-scanner-files.html",
-    category: "security", description: "Sample files that dynamic scanners should flag." },
+    category: "security", description: "Benign proof-of-concept files for dynamic scanner and sandbox testing." },
   { name: "Encrypt Then Upload", route: "#/encrypt-upload", file: "feature-pages/encrypt-upload.html",
     category: "uploads", description: "Encrypt a file in the browser before uploading it." },
   { name: "Fine Uploader", route: "#/fine-uploader", file: "feature-pages/fine-uploader.html",

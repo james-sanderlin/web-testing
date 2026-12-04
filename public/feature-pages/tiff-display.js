@@ -42,6 +42,6 @@ function onNavigate_tiff_display() {
 
   function showMissing(status) {
     status.className = 'tiff-missing';
-    status.textContent = 'Not on this host. Ask Matthew Saari for the TIFF repro files.';
+    status.textContent = 'Not on this host. Ask file-protection-private for information.';
   }
 }

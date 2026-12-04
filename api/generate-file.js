@@ -1,8 +1,6 @@
-const fs = require('fs');
-const path = require('path');
 const crypto = require('crypto');
 
-const EICAR_PATH = path.join(__dirname, '..', 'assets', 'eicar.com');
+const EICAR_STRING = ['X5O!P%@AP[4\\PZX54(P^)7CC)7}$', 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'].join('');
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -146,11 +144,15 @@ function buildPdf(lines) {
 
 function textLines({ name, eicar, dlp }) {
   const lines = [];
-  if (eicar) lines.push(fs.readFileSync(EICAR_PATH, 'latin1').trim());
+  if (eicar) lines.push(EICAR_STRING);
   lines.push(`Alert consolidation test file: ${name}`);
   if (dlp) lines.push(dlp);
   lines.push(`nonce ${crypto.randomBytes(8).toString('hex')}`);
   return lines;
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 const FILE_TYPES = {
@@ -161,7 +163,7 @@ const FILE_TYPES = {
   },
   html: {
     mime: 'text/html',
-    build: (lines) => Buffer.from(`<!doctype html><html><body>\n${lines.map((line) => `<p>${line}</p>`).join('\n')}\n</body></html>\n`)
+    build: (lines) => Buffer.from(`<!doctype html><html><body>\n${lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('\n')}\n</body></html>\n`)
   },
   json: { mime: 'application/json', build: (lines) => Buffer.from(JSON.stringify({ lines }, null, 2)) },
   pdf: { mime: 'application/pdf', build: buildPdf },

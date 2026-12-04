@@ -11,7 +11,7 @@
 
 <!-- static anchor with download attribute -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-01</span><h3><code>&lt;a download&gt;</code></h3><span class="dm-tag dm-tag-a">ANCHOR</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-01</span><h3><code>&lt;a download&gt;</code></h3><span class="dm-tag dm-tag-a">ANCHOR</span></div>
   <p>A plain same-origin link with a <code>download</code> attribute. The browser saves the
      file instead of navigating, no script involved at all.</p>
   <a id="dm-static-anchor" class="dm-btn" href="/assets/sample.csv" download="sample.csv">Download sample.csv</a>
@@ -20,7 +20,7 @@
 
 <!-- fetch + blob + createObjectURL + download attribute -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-02</span><h3><code>Blob</code> + <code>createObjectURL</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-02</span><h3><code>Blob</code> + <code>createObjectURL</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
   <p><code>fetch()</code> the bytes, wrap them in a <code>Blob</code>, mint an object URL, and
      click a synthetic <code>&lt;a download&gt;</code> pointing at it — the common
      "export this data as a file" pattern.</p>
@@ -30,7 +30,7 @@
 
 <!-- window.location navigation -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-03</span><h3><code>window.location.href</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-03</span><h3><code>window.location.href</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
   <p>Script navigates the top-level document straight at an attachment URL. No anchor element
      exists in the DOM at all — the server's <code>Content-Disposition: attachment</code>
      header is what turns the navigation into a save.</p>
@@ -40,7 +40,7 @@
 
 <!-- window.open -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-04</span><h3><code>window.open()</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-04</span><h3><code>window.open()</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
   <p>Opens the attachment URL in a new tab/window. Some popup blockers and extensions treat
      this path differently from a same-tab navigation or an anchor click.</p>
   <button id="dm-open-btn" class="dm-btn">Trigger via window.open()</button>
@@ -49,7 +49,7 @@
 
 <!-- form submission -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-05</span><h3>Form submission</h3><span class="dm-tag dm-tag-c">FORM</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-05</span><h3>Form submission</h3><span class="dm-tag dm-tag-c">FORM</span></div>
   <p>A real (hidden) HTML <code>&lt;form&gt;</code> submitted with <code>method="GET"</code>.
      Some legacy download flows and file-export buttons use a form POST/GET instead of a
      plain link so they can send extra parameters.</p>
@@ -63,7 +63,7 @@
 
 <!-- hidden iframe -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-06</span><h3>Hidden <code>&lt;iframe&gt;</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-06</span><h3>Hidden <code>&lt;iframe&gt;</code></h3><span class="dm-tag dm-tag-b">SCRIPT</span></div>
   <p>Sets an invisible iframe's <code>src</code> to the attachment URL. The download fires
      without any navigation or new tab visible on the page — a classic technique for
      "download without leaving this page."</p>
@@ -74,7 +74,7 @@
 
 <!-- data: URI -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-07</span><h3><code>data:</code> URI</h3><span class="dm-tag dm-tag-a">ANCHOR</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-07</span><h3><code>data:</code> URI</h3><span class="dm-tag dm-tag-a">ANCHOR</span></div>
   <p>A <code>download</code>-attributed link whose <code>href</code> is a base64
      <code>data:</code> URI — the file content is embedded directly in the page, no network
      request at all.</p>
@@ -84,7 +84,7 @@
 
 <!-- service worker intercepted download -->
 <div class="dm-card">
-  <div class="dm-head"><span class="dm-id" onclick="copyTagId(this)" title="Click to copy">DM-08</span><h3>Service Worker response</h3><span class="dm-tag dm-tag-e">SW</span></div>
+  <div class="dm-head"><span class="dm-id" onclick="copyDmTagId(this)" title="Click to copy">DM-08</span><h3>Service Worker response</h3><span class="dm-tag dm-tag-e">SW</span></div>
   <p>Registers a service worker that intercepts a same-origin fetch and fabricates the
      response entirely in the worker (with its own <code>Content-Disposition</code> header)
      — no real network round trip. Tests whether download interception happens above or

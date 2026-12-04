@@ -247,11 +247,14 @@ app.get('/api/download-test', (req, res) => {
     // ZIP's End Of Central Directory: readers locate EOCD by scanning
     // backward from EOF, so trailing junk (well under the 64KB search
     // window) doesn't break extraction.
-    const fileBuffer = fs.readFileSync(filePath);
     const randomSuffix = crypto.randomBytes(32);
-    const combined = Buffer.concat([fileBuffer, randomSuffix]);
     console.log(`🎲 Appending ${randomSuffix.length} random bytes for cache-busting (unique=${unique})`);
-    return res.send(combined);
+    res.setHeader('Content-Length', stats.size + randomSuffix.length);
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', () => res.destroy());
+    stream.on('end', () => res.end(randomSuffix));
+    stream.pipe(res, { end: false });
+    return;
   }
 
   // Send the file
