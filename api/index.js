@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { generateFile, generateBundle } = require('./generate-file');
 
 const app = express();
 const PORT = 3000;
@@ -76,7 +77,9 @@ const defaultMimeTypes = {
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
   '.html': 'text/html',
+  '.htm': 'text/html',
   '.tiff': 'image/tiff',
+  '.tif': 'image/tiff',
   '.avif': 'image/avif',
   '.jxl': 'image/jxl',
   '.bmp': 'image/bmp',
@@ -97,6 +100,11 @@ const defaultMimeTypes = {
   '.taz': 'application/x-gtar-compressed',
   '.z': 'application/x-compress',
   '.zipx': 'application/zip',
+  '.tar': 'application/x-tar',
+  '.gz': 'application/gzip',
+  '.tgz': 'application/gzip',
+  '.bz2': 'application/x-bzip2',
+  '.xz': 'application/x-xz',
   '.eml': 'message/rfc822',
   '.msg': 'application/vnd.ms-outlook',
   '.exe': 'application/x-msdownload',
@@ -108,6 +116,7 @@ const defaultMimeTypes = {
   '.wma': 'audio/x-ms-wma',
   '.ogg': 'audio/ogg',
   '.flac': 'audio/flac',
+  '.xls': 'application/vnd.ms-excel',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.xlsb': 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
   '.odp': 'application/vnd.oasis.opendocument.presentation',
@@ -147,7 +156,7 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
 
 // API endpoint for download testing with real headers
 app.get('/api/download-test', (req, res) => {
-  const { filename, headers, disposition, mimeType, test, extension } = req.query;
+  const { filename, headers, disposition, mimeType, test, extension, unique, saveAs } = req.query;
   
   if (!filename) {
     return res.status(400).json({ error: 'filename parameter is required' });
@@ -181,7 +190,8 @@ app.get('/api/download-test', (req, res) => {
   
   // Get file info
   const stats = fs.statSync(filePath);
-  const suffixedFilename = test ? `${path.basename(filename, path.extname(filename))}-${test}${path.extname(filename)}` : filename;
+  const baseFilename = saveAs ? path.basename(saveAs).replace(/["\r\n]/g, '') : filename;
+  const suffixedFilename = test ? `${path.basename(baseFilename, path.extname(baseFilename))}-${test}${path.extname(baseFilename)}` : baseFilename;
   const downloadFilename = applyExtensionOverride(suffixedFilename, extension);
 
   if (downloadFilename !== suffixedFilename) {
@@ -230,7 +240,23 @@ app.get('/api/download-test', (req, res) => {
   // Log the test for debugging
   console.log(`Download test: ${downloadFilename}`);
   console.log(`Headers: X-Download-Options=${headers || 'none'}, Content-Disposition=${dispositionType}`);
-  
+
+  if (unique && unique !== 'false') {
+    // Append random bytes so every download has a unique hash and can't be
+    // served from a scanner's content-hash cache. Safe to append after a
+    // ZIP's End Of Central Directory: readers locate EOCD by scanning
+    // backward from EOF, so trailing junk (well under the 64KB search
+    // window) doesn't break extraction.
+    const randomSuffix = crypto.randomBytes(32);
+    console.log(`🎲 Appending ${randomSuffix.length} random bytes for cache-busting (unique=${unique})`);
+    res.setHeader('Content-Length', stats.size + randomSuffix.length);
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', () => res.destroy());
+    stream.on('end', () => res.end(randomSuffix));
+    stream.pipe(res, { end: false });
+    return;
+  }
+
   // Send the file
   res.sendFile(path.resolve(filePath));
 });
@@ -574,6 +600,9 @@ function handleStreamUpload(req, res, messageType) {
     });
   });
 }
+
+app.get('/api/generate-file', generateFile);
+app.get('/api/generate-bundle', generateBundle);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

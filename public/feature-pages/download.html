@@ -479,6 +479,21 @@
     </button>
   </div>
 
+  <!-- Large archive for testing scan progress -->
+  <div class="file-card" data-filename="archive-scan-test.zip" data-type="archive" data-size="large">
+    <div class="file-content">
+      <div class="file-icon"><span class="material-icons">folder_zip</span></div>
+      <div class="file-info">
+        <h3>Large Archive <span class="file-meta">ZIP &bull; 8.6MB</span></h3>
+        <p>Large file for testing scan progress</p>
+      </div>
+    </div>
+    <button class="download-btn" onclick="downloadViaAPI('zip', 'archive-scan-test.zip')">
+      <span class="material-icons">download</span>
+      Download
+    </button>
+  </div>
+
   <!-- ZIP containing a txt file -->
   <div class="file-card" data-filename="sample-with-txt.zip" data-type="archive" data-size="tiny">
     <div class="file-content">
@@ -909,6 +924,36 @@
       </div>
     </div>
     <button class="download-btn" onclick="downloadViaAPI('xlsx', 'sample.xlsx')">
+      <span class="material-icons">download</span>
+      Download
+    </button>
+  </div>
+
+  <!-- HTML-in-XLS Spreadsheet -->
+  <div class="file-card" data-filename="Transactions.xls" data-type="spreadsheet" data-size="small">
+    <div class="file-content">
+      <div class="file-icon"><span class="material-icons">table_chart</span></div>
+      <div class="file-info">
+        <h3>HTML-in-XLS Spreadsheet <span class="file-meta">XLS &bull; 662B</span></h3>
+        <p>HTML table saved with a .xls extension (banking-export style)</p>
+      </div>
+    </div>
+    <button class="download-btn" onclick="downloadViaAPI('xls', 'Transactions.xls')">
+      <span class="material-icons">download</span>
+      Download
+    </button>
+  </div>
+
+  <!-- HTML-in-XLS Spreadsheet (.htm) -->
+  <div class="file-card" data-filename="Transactions.htm" data-type="spreadsheet" data-size="small">
+    <div class="file-content">
+      <div class="file-icon"><span class="material-icons">table_chart</span></div>
+      <div class="file-info">
+        <h3>HTML-in-XLS Spreadsheet (.htm) <span class="file-meta">HTM &bull; 662B</span></h3>
+        <p>Same HTML table content with a .htm extension</p>
+      </div>
+    </div>
+    <button class="download-btn" onclick="downloadViaAPI('htm', 'Transactions.htm')">
       <span class="material-icons">download</span>
       Download
     </button>

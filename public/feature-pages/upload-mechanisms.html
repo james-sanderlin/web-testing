@@ -9,7 +9,7 @@
 
 <!-- native file input, plus attribute-driven variants that share the same input.files/change mechanism -->
 <div class="um-card">
-  <div class="um-head"><span class="um-id" onclick="copyTagId(this)" title="Click to copy">UM-01</span><h3><code>input.files</code></h3><span class="um-tag um-tag-a">BUTTON</span><span class="um-tag um-tag-b">DRAG & DROP</span></div>
+  <div class="um-head"><span class="um-id" onclick="copyUmTagId(this)" title="Click to copy">UM-01</span><h3><code>input.files</code></h3><span class="um-tag um-tag-a">BUTTON</span><span class="um-tag um-tag-b">DRAG & DROP</span></div>
   <p>The core file-input mechanism: reading the <code>.files</code> property off an
      <code>&lt;input type="file"&gt;</code> when its <code>change</code> event fires — whether
      that came from the native picker or a file dropped directly onto the input. The variants
@@ -36,7 +36,7 @@
 
 <!-- drag/drop: all three read from the same event.dataTransfer on the same drop event -->
 <div class="um-card">
-  <div class="um-head"><span class="um-id" onclick="copyTagId(this)" title="Click to copy">UM-02</span><h3><code>dataTransfer</code></h3><span class="um-tag um-tag-b">DRAG & DROP</span></div>
+  <div class="um-head"><span class="um-id" onclick="copyUmTagId(this)" title="Click to copy">UM-02</span><h3><code>dataTransfer</code></h3><span class="um-tag um-tag-b">DRAG & DROP</span></div>
   <p>Reads <code>event.dataTransfer.files</code> on drop — the most common drag/drop pattern.
      The variants below read the same drop event's <code>dataTransfer</code> object through a
      different property/method.</p>
@@ -62,7 +62,7 @@
 
 <!-- paste event -->
 <div class="um-card">
-  <div class="um-head"><span class="um-id" onclick="copyTagId(this)" title="Click to copy">UM-03</span><h3><code>clipboardData.files</code></h3><span class="um-tag um-tag-c">CLIPBOARD</span></div>
+  <div class="um-head"><span class="um-id" onclick="copyUmTagId(this)" title="Click to copy">UM-03</span><h3><code>clipboardData.files</code></h3><span class="um-tag um-tag-c">CLIPBOARD</span></div>
   <p>Copy a file or image, click the box, then paste (<kbd>Ctrl/Cmd+V</kbd>). Reads
      <code>event.clipboardData.files</code> from the <code>paste</code> event.</p>
   <div id="um-paste-box" class="um-dropzone" contenteditable="true" tabindex="0">Click here, then paste (Ctrl/Cmd+V)</div>
@@ -71,7 +71,7 @@
 
 <!-- async clipboard API -->
 <div class="um-card">
-  <div class="um-head"><span class="um-id" onclick="copyTagId(this)" title="Click to copy">UM-04</span><h3><code>navigator.clipboard.read()</code></h3><span class="um-tag um-tag-a">BUTTON</span><span class="um-tag um-tag-c">CLIPBOARD</span></div>
+  <div class="um-head"><span class="um-id" onclick="copyUmTagId(this)" title="Click to copy">UM-04</span><h3><code>navigator.clipboard.read()</code></h3><span class="um-tag um-tag-a">BUTTON</span><span class="um-tag um-tag-c">CLIPBOARD</span></div>
   <p>Reads the OS clipboard directly on a button click — no paste event needed. Copy an image
      first, then click.</p>
   <button id="um-clipboard-read" class="um-btn">Read Clipboard</button>
@@ -80,7 +80,7 @@
 
 <!-- File System Access API: both picker calls return FileSystemHandles from the same root API -->
 <div class="um-card">
-  <div class="um-head"><span class="um-id" onclick="copyTagId(this)" title="Click to copy">UM-05</span><h3><code>showOpenFilePicker()</code></h3><span class="um-tag um-tag-a">BUTTON</span></div>
+  <div class="um-head"><span class="um-id" onclick="copyUmTagId(this)" title="Click to copy">UM-05</span><h3><code>showOpenFilePicker()</code></h3><span class="um-tag um-tag-a">BUTTON</span></div>
   <p>Modern async picker that returns <code>FileSystemFileHandle</code>s instead of a
      <code>FileList</code>. The variant below is the same File System Access API, returning a
      directory handle instead.</p>
@@ -101,7 +101,7 @@
 
 <!-- programmatic File construction -->
 <div class="um-card">
-  <div class="um-head"><span class="um-id" onclick="copyTagId(this)" title="Click to copy">UM-06</span><h3><code>new File()</code></h3></div>
+  <div class="um-head"><span class="um-id" onclick="copyUmTagId(this)" title="Click to copy">UM-06</span><h3><code>new File()</code></h3></div>
   <p>No user gesture at all — script constructs a <code>File</code> in memory and hands it to
      the same upload code (e.g. <code>FormData</code> + <code>fetch</code>) as a real selection.</p>
   <button id="um-synthetic" class="um-btn">Construct Synthetic File</button>
@@ -163,6 +163,8 @@
 .um-id { position: relative; font-family: ui-monospace, monospace; font-size: 0.7rem; font-weight: 700; color: #888; cursor: pointer; user-select: none; }
 .um-id:hover { color: #1565c0; text-decoration: underline; }
 .um-id.um-copied { color: #166534; }
+.um-id.um-copy-failed { color: #b91c1c; }
+.um-id.um-copy-failed .copy-popup { background: #b91c1c; }
 .copy-popup {
   position: absolute;
   bottom: 125%;
